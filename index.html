@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF6B2C">
+<meta name="format-detection" content="telephone=no">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>피키피키 챙김 보드 · 2026년 12월</title>
+<style>
+/* ============================================================
+   피키피키 챙김 보드 — Zero-JS 호환 스타일시트
+   탭/뷰 전환 : <input type=radio> + :checked ~ 형제 선택자
+   카드 펼치기 : <details>/<summary>
+   챙김 표시   : <input type=checkbox> + <label for>
+   ============================================================ */
+
+:root{
+  color-scheme:light;
+  --orange:#FF6B2C;
+  --orange-deep:#E2541B;
+  --orange-soft:#FFF1E8;
+  --orange-line:#FFD9C4;
+  --ink:#2A2320;
+  --ink-soft:#5C514B;
+  --ink-mute:#8C8078;
+  --line:#F0E4DA;
+  --bg:#FBF6F2;
+  --card:#FFFFFF;
+  --green:#0F766E;
+  --green-soft:#E6F4F1;
+  --indigo:#4F46E5;
+  --indigo-soft:#EEEDFE;
+  --gray-soft:#F2EFEC;
+  --shadow:0 2px 10px rgba(74,48,32,.05), 0 10px 30px rgba(74,48,32,.05);
+  --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1100px 420px at 12% -8%, #FFE7D8 0%, rgba(255,231,216,0) 62%),
+    radial-gradient(900px 380px at 100% 0%, #FFF3D9 0%, rgba(255,243,217,0) 58%),
+    var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,"Segoe UI",Roboto,sans-serif;
+  font-size:15px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+  word-break:keep-all;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 16px 64px;counter-reset:done}
+@media (min-width:700px){ .wrap{padding:26px 24px 80px} }
+
+/* ── 접근성: 화면에는 안 보이지만 읽히는 요소 ── */
+.sr-only{
+  position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;
+}
+
+/* ── hero ── */
+.hero{
+  background:linear-gradient(135deg,#FF7A3D 0%,#FF6B2C 45%,#F2561C 100%);
+  border-radius:24px;padding:20px 20px 18px;color:#fff;
+  box-shadow:0 12px 30px rgba(226,84,27,.22);position:relative;overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;right:-40px;top:-60px;width:200px;height:200px;
+  background:radial-gradient(circle,rgba(255,255,255,.28),rgba(255,255,255,0) 70%);
+  border-radius:50%;
+}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;letter-spacing:-.2px}
+.logo{width:28px;height:28px;border-radius:9px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:15px}
+.today{font-size:12.5px;font-weight:600;background:rgba(255,255,255,.18);padding:5px 10px;border-radius:999px;white-space:nowrap}
+.hero h1{margin:14px 0 4px;font-size:24px;line-height:1.3;letter-spacing:-.7px;position:relative;z-index:1}
+@media (min-width:700px){ .hero h1{font-size:29px} }
+.hero-sub{margin:0;font-size:13px;color:rgba(255,255,255,.9);position:relative;z-index:1;max-width:660px}
+
+.kpis{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:9px;position:relative;z-index:1}
+@media (min-width:700px){ .kpis{grid-template-columns:repeat(4,1fr);gap:12px} }
+.kpi{background:rgba(255,255,255,.94);color:var(--ink);border-radius:14px;padding:11px 12px;display:flex;flex-direction:column;gap:1px;box-shadow:0 4px 14px rgba(120,50,20,.12)}
+.kpi .k-top{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink-mute);font-weight:600}
+.kpi .k-num{font-size:22px;font-weight:800;letter-spacing:-1px;line-height:1.2;color:var(--orange-deep);font-variant-numeric:tabular-nums}
+.kpi .k-num small{font-size:12px;font-weight:700;color:var(--ink-soft);margin-left:2px}
+.kpi .k-sub{font-size:10.5px;color:var(--ink-mute)}
+
+/* ── 오늘 챙길 것 ── */
+.today-strip{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:13px 15px;box-shadow:var(--shadow)}
+.today-strip h2{margin:0 0 8px;font-size:13px;color:var(--ink-soft);font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.today-strip h2 em{font-style:normal;font-size:11px;font-weight:600;color:var(--ink-mute);background:var(--gray-soft);border-radius:6px;padding:1px 6px}
+.today-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.today-list li{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.t-time{font-variant-numeric:tabular-nums;font-weight:800;color:var(--orange-deep);background:var(--orange-soft);border-radius:8px;padding:1px 7px;font-size:12px;min-width:48px;text-align:center}
+
+/* ── 컨트롤 ── */
+.controls{margin-top:18px}
+
+.view-seg{display:flex;gap:3px;background:#F3EBE5;border-radius:13px;padding:3px;overflow-x:auto;scrollbar-width:none}
+.view-seg::-webkit-scrollbar{display:none}
+.view-seg label{
+  flex:1 0 auto;text-align:center;border-radius:10px;padding:8px 11px;
+  font-size:12.5px;font-weight:700;color:var(--ink-soft);white-space:nowrap;cursor:pointer;
+  transition:background .15s,color .15s;
+}
+
+.js-only{display:none}          /* JS가 있을 때만 쓰는 기능은 기본으로 숨김 */
+.search-row{display:none;gap:8px;align-items:center;margin-top:12px}
+html.has-js #view-cards:checked ~ .controls .search-row{display:flex}
+.search-box{position:relative;flex:1}
+.search-box .mag{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.5}
+input[type="search"]{
+  width:100%;border:1px solid var(--line);background:var(--card);border-radius:13px;
+  padding:11px 36px 11px 34px;font-size:14.5px;color:var(--ink);font-family:inherit;
+  outline:none;transition:border-color .15s, box-shadow .15s;appearance:none;-webkit-appearance:none;
+}
+input[type="search"]::-webkit-search-cancel-button{display:none}
+input[type="search"]:focus{border-color:var(--orange-line);box-shadow:0 0 0 3px rgba(255,107,44,.12)}
+.clear-x{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  border:0;background:var(--gray-soft);color:var(--ink-soft);width:22px;height:22px;border-radius:50%;
+  font-size:12px;line-height:1;cursor:pointer;display:none;place-items:center;font-family:inherit;
+}
+.clear-x.show{display:grid}
+.ghost{
+  border:1px solid var(--line);background:var(--card);color:var(--ink-soft);border-radius:13px;
+  padding:11px 13px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;
+}
+
+/* 탭·상태 칩 (라디오 + label) */
+.tabs,.statuses{display:none;gap:7px;overflow-x:auto;padding:2px 0 4px;margin-top:12px;scrollbar-width:none}
+.tabs::-webkit-scrollbar,.statuses::-webkit-scrollbar{display:none}
+html body .chip{
+  display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);
+  border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;white-space:nowrap;
+  cursor:pointer;transition:all .15s;user-select:none;-webkit-user-select:none;
+}
+.statuses .chip{padding:6px 12px;font-size:12px;background:transparent;border-style:dashed}
+
+.meta-line{display:none;justify-content:space-between;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:12px 2px 10px;font-size:12.5px;color:var(--ink-mute)}
+.meta-line b{color:var(--orange-deep)}
+
+/* ── 카드 목록 ── */
+.cards{display:none;grid-template-columns:1fr;gap:11px}
+@media (min-width:760px){ .cards{grid-template-columns:1fr 1fr;gap:13px} }
+
+.card{
+  position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden;
+}
+.card-inner{position:relative;background:var(--card);transition:background .15s}
+.card > input:checked + .card-inner{background:#FFFCF9}
+
+.card details{display:block}
+.card summary{list-style:none;cursor:pointer;outline:none}
+.card summary::-webkit-details-marker{display:none}
+.card summary::marker{content:""}
+.card summary:focus-visible{outline:3px solid rgba(255,107,44,.35);outline-offset:-3px;border-radius:16px}
+
+.card-head{display:flex;gap:11px;align-items:flex-start;padding:14px 52px 12px 14px}
+.emoji{flex:0 0 auto;width:38px;height:38px;border-radius:12px;background:var(--orange-soft);display:grid;place-items:center;font-size:19px}
+.card-main{flex:1;min-width:0}
+.card-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.card-title{margin:0;font-size:15.5px;font-weight:700;letter-spacing:-.3px;line-height:1.35}
+.card > input:checked + .card-inner .card-title{
+  color:var(--ink-mute);text-decoration:line-through;
+  text-decoration-thickness:1.5px;text-decoration-color:var(--orange-line);
+}
+.when{font-size:12px;color:var(--orange-deep);font-weight:700;margin:3px 0 0;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.when .dday,.tl-title .dday{
+  background:var(--orange-soft);color:var(--orange-deep);border-radius:6px;padding:1px 6px;
+  font-size:11px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+.when .dday.soon,.tl-title .dday.soon{background:#FFE1D2}
+.when .dday.today,.tl-title .dday.today{background:var(--orange);color:#fff}
+.when .dday.later,.tl-title .dday.later{background:var(--gray-soft);color:var(--ink-mute)}
+.summary-txt{margin:6px 0 0;font-size:12.8px;color:var(--ink-soft);line-height:1.5}
+.badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.badge{font-size:10.5px;font-weight:700;border-radius:6px;padding:2px 7px;letter-spacing:-.1px}
+.badge.scheduled{background:var(--orange-soft);color:var(--orange-deep)}
+.badge.watch{background:var(--green-soft);color:var(--green)}
+.badge.decide{background:var(--indigo-soft);color:var(--indigo)}
+.badge.done{background:#E7F5EA;color:#15803D}
+.badge.tag{background:var(--gray-soft);color:var(--ink-mute);font-weight:600}
+
+.chev{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink-mute);margin-top:9px;font-weight:600}
+.chev i{font-style:normal;transition:transform .2s;display:inline-block}
+.chev .lbl-open{display:none}
+details[open] .chev i{transform:rotate(180deg)}
+details[open] .chev .lbl-closed{display:none}
+details[open] .chev .lbl-open{display:inline}
+
+.detail{border-top:1px dashed var(--line);margin-top:2px;padding:12px 14px 15px 63px}
+@media (max-width:560px){ .detail{padding-left:14px} }
+
+.dsec{margin-bottom:11px}
+.dsec:last-of-type{margin-bottom:0}
+.dsec h4{margin:0 0 4px;font-size:11.5px;color:var(--orange-deep);font-weight:800;letter-spacing:-.1px}
+.dsec ul{margin:0;padding-left:16px}
+.dsec li{font-size:12.8px;color:var(--ink-soft);margin-bottom:3px;line-height:1.55}
+.dsec li::marker{color:var(--orange-line)}
+.note{margin:11px 0 0;font-size:12px;color:var(--ink-mute);background:var(--orange-soft);border-radius:10px;padding:8px 10px;line-height:1.5}
+table.mini{width:100%;border-collapse:collapse;margin:4px 0 2px;font-size:12px}
+table.mini th{text-align:left;color:var(--ink-mute);font-weight:700;font-size:11px;padding:5px 6px;border-bottom:1px solid var(--line)}
+table.mini td{padding:6px;border-bottom:1px solid #F7EFE9;color:var(--ink-soft);vertical-align:top}
+table.mini tr:last-child td{border-bottom:0}
+table.mini td b{color:var(--ink);font-weight:700}
+
+/* ── 챙김 체크박스 (네이티브) ── */
+input.chk{position:absolute;width:1px;height:1px;opacity:0;margin:0;pointer-events:none}
+.chk-box{
+  position:absolute;top:13px;right:13px;width:30px;height:30px;border-radius:9px;
+  border:1.8px solid #E2D4C9;background:#fff;display:grid;place-items:center;
+  cursor:pointer;z-index:3;transition:background .15s,border-color .15s;
+}
+.chk-box::after{content:"✓";font-size:15px;font-weight:800;color:#fff;opacity:0;transition:opacity .12s;line-height:1}
+.card > input:checked + .card-inner .chk-box{background:var(--orange);border-color:var(--orange)}
+.card > input:checked + .card-inner .chk-box::after{opacity:1}
+.card > input:focus-visible + .card-inner .chk-box{outline:3px solid rgba(255,107,44,.35);outline-offset:2px}
+
+/* ── 타임라인 ── */
+.timeline-wrap{display:none;margin-top:26px}
+.view-block{display:none}
+.tl-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.tl-head h2{margin:0;font-size:17px;letter-spacing:-.4px}
+.tl-count{font-size:12px;font-weight:700;color:var(--orange-deep);background:var(--orange-soft);border-radius:999px;padding:3px 10px}
+.timeline{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:6px 14px;box-shadow:var(--shadow)}
+.month-label{font-size:11.5px;font-weight:800;color:var(--orange-deep);letter-spacing:.3px;padding:13px 2px 6px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.tl-row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #F8F1EB}
+.tl-row:last-child{border-bottom:0}
+.tl-date{flex:0 0 auto;width:62px;text-align:center;font-variant-numeric:tabular-nums}
+.tl-date b{display:block;font-size:13px;font-weight:800;color:var(--ink);letter-spacing:-.3px}
+.tl-date span{font-size:10.5px;color:var(--ink-mute);font-weight:600}
+.tl-main{flex:1;min-width:0}
+.tl-title{font-size:13.5px;font-weight:700;line-height:1.4;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tl-sub{font-size:12px;color:var(--ink-mute);margin-top:2px;line-height:1.5}
+.tl-tag{font-size:10px;font-weight:700;border-radius:5px;padding:1px 5px;background:var(--gray-soft);color:var(--ink-mute)}
+.tl-tag.prep{background:var(--orange-soft);color:var(--orange-deep)}
+.tl-note{font-size:12px;color:var(--ink-mute);margin:10px 2px 0;line-height:1.6}
+
+.tl-row .chk-box{position:static;order:3;align-self:center;flex:0 0 auto;width:26px;height:26px;border-radius:8px}
+.tl-row > input:checked ~ .chk-box{background:var(--orange);border-color:var(--orange)}
+.tl-row > input:checked ~ .chk-box::after{opacity:1}
+.tl-row > input:checked ~ .tl-main .tl-title{color:var(--ink-mute);text-decoration:line-through;text-decoration-color:var(--orange-line)}
+.tl-row > input:focus-visible ~ .chk-box{outline:3px solid rgba(255,107,44,.35);outline-offset:2px}
+
+/* ── 진행률(체크 개수) : CSS 카운터로 JS 없이도 표시 ── */
+.cards .card > input.chk:checked{counter-increment:done}
+.progress-line{display:none;margin:14px 2px 0;font-size:12.5px;color:var(--ink-mute)}
+.progress-line b{color:var(--orange-deep);font-variant-numeric:tabular-nums}
+.done-count::after{content:counter(done)}
+html.has-js .done-count::after{content:none}
+
+/* ── 푸터 ── */
+footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:var(--ink-mute);font-size:11.5px;line-height:1.7}
+footer b{color:var(--ink-soft)}
+
+/* ── JS 없이 열렸을 때 안내 ── */
+.nojs-note{
+  margin:14px 0 0;padding:11px 13px;background:#FFF7F0;border:1px solid var(--orange-line);
+  border-radius:13px;color:#8A4B25;font-size:12px;line-height:1.6;
+}
+
+/* ══════════════════════════════════════════════════════════
+   상태에 따른 화면 전환 — 전부 순수 CSS
+   ══════════════════════════════════════════════════════════ */
+
+/* 보기 전환 : 카드 / 캘린더 / 유치원 */
+#view-cards:checked ~ .cards{display:grid}
+#view-cards:checked ~ .progress-line{display:block}
+#view-timeline:checked ~ .timeline-wrap,
+#view-kid:checked ~ .timeline-wrap{display:block}
+#view-timeline:checked ~ .timeline-wrap .tl-upcoming{display:block}
+#view-kid:checked ~ .timeline-wrap .tl-kid{display:block}
+#view-cards:checked ~ .controls .tabs,
+#view-cards:checked ~ .controls .statuses,
+#view-cards:checked ~ .controls .meta-line{display:flex}
+#view-cards:checked ~ .controls .view-seg label[for="view-cards"],
+#view-timeline:checked ~ .controls .view-seg label[for="view-timeline"],
+#view-kid:checked ~ .controls .view-seg label[for="view-kid"]{
+  background:var(--card);color:var(--orange-deep);box-shadow:0 1px 4px rgba(80,40,20,.12);
+}
+#view-cards:focus-visible ~ .controls .view-seg label[for="view-cards"],
+#view-timeline:focus-visible ~ .controls .view-seg label[for="view-timeline"],
+#view-kid:focus-visible ~ .controls .view-seg label[for="view-kid"]{outline:3px solid rgba(255,107,44,.35);outline-offset:2px}
+
+/* 카테고리 필터 */
+#tab-week:checked ~ .cards .card:not(.in-week){display:none}
+#tab-alert:checked ~ .cards .card:not([data-cat="alert"]){display:none}
+#tab-kid:checked ~ .cards .card:not([data-cat="kid"]){display:none}
+#tab-family:checked ~ .cards .card:not([data-cat="family"]){display:none}
+#tab-life:checked ~ .cards .card:not([data-cat="life"]){display:none}
+
+/* 상태 필터 */
+#st-scheduled:checked ~ .cards .card:not([data-status~="scheduled"]){display:none}
+#st-watch:checked ~ .cards .card:not([data-status~="watch"]){display:none}
+#st-decide:checked ~ .cards .card:not([data-status~="decide"]){display:none}
+#st-done:checked ~ .cards .card:not([data-status~="done"]){display:none}
+
+/* 인쇄 */
+@media print{
+  body{background:#fff}
+  .controls,.view-seg,.progress-line,.nojs-note{display:none !important}
+  .cards{display:grid !important}
+  .timeline-wrap{display:block !important}
+  .view-block{display:block !important}
+  .detail{display:block !important}
+  .chk-box{display:none}
+  .card{break-inside:avoid}
+}
+#tab-all:checked ~ .controls .chip[for="tab-all"]{background:var(--orange);border-color:var(--orange);color:#fff;box-shadow:0 4px 12px rgba(255,107,44,.24)}
+#tab-all:focus-visible ~ .controls .chip[for="tab-all"]{outline:3px solid rgba(255,107,44,.35);outline-offset:2px}
+#tab-week:checked ~ .controls .chip[for="tab-week"]{background:var(--orange);border-color:var(--orange);color:#fff;box-shadow:0 4px 12px rgba(255,107,44,.24)}
+#tab-week:focus-visible ~ .controls .chip[for="tab-week"]{outline:3px solid rgba(255,107,44,.35);outline-offset:2px}
+#tab-alert:checked ~ .controls .chip[for="tab-alert"]{background:var(--orange);border-color:var(--orange);color:#fff;box-shadow:0 4px 12px rgba(255,107,44,.24)}
+#tab-alert:focus-visible ~ .controls .chip[for="tab-alert"]{outline:3px solid rgba(255,107,44,.35);outline-offset:2px}
+#tab-kid:checked ~ .controls .chip[for="tab-kid"]{background:var(--orange);border-color:var(--orange);color:#fff;box-shadow:0 4px 12px rgba(255,107,44,.24)}
+#tab-kid:focus-visible ~ .controls .chip[for="tab-kid"]{outline:3px solid rgba(255,107,44,.35);outline-offset:2px}
+#tab-family:checked ~ .controls .chip[for="tab-family"]{background:var(--orange);border-color:var(--orange);color:#fff;box-shadow:0 4px 12px rgba(255,107,44,.24)}
+#tab-family:focus-visible ~ .controls .chip[for="tab-family"]{outline:3px solid rgba(255,107,44,.35);outline-offset:2px}
+#tab-life:checked ~ .controls .chip[for="tab-life"]{background:var(--orange);border-color:var(--orange);color:#fff;box-shadow:0 4px 12px rgba(255,107,44,.24)}
+#tab-life:focus-visible ~ .controls .chip[for="tab-life"]{outline:3px solid rgba(255,107,44,.35);outline-offset:2px}
+#st-all:checked ~ .controls .chip[for="st-all"]{background:var(--ink);border-color:var(--ink);border-style:solid;color:#fff}
+#st-all:focus-visible ~ .controls .chip[for="st-all"]{outline:3px solid rgba(42,35,32,.3);outline-offset:2px}
+#st-scheduled:checked ~ .controls .chip[for="st-scheduled"]{background:var(--ink);border-color:var(--ink);border-style:solid;color:#fff}
+#st-scheduled:focus-visible ~ .controls .chip[for="st-scheduled"]{outline:3px solid rgba(42,35,32,.3);outline-offset:2px}
+#st-watch:checked ~ .controls .chip[for="st-watch"]{background:var(--ink);border-color:var(--ink);border-style:solid;color:#fff}
+#st-watch:focus-visible ~ .controls .chip[for="st-watch"]{outline:3px solid rgba(42,35,32,.3);outline-offset:2px}
+#st-decide:checked ~ .controls .chip[for="st-decide"]{background:var(--ink);border-color:var(--ink);border-style:solid;color:#fff}
+#st-decide:focus-visible ~ .controls .chip[for="st-decide"]{outline:3px solid rgba(42,35,32,.3);outline-offset:2px}
+#st-done:checked ~ .controls .chip[for="st-done"]{background:var(--ink);border-color:var(--ink);border-style:solid;color:#fff}
+#st-done:focus-visible ~ .controls .chip[for="st-done"]{outline:3px solid rgba(42,35,32,.3);outline-offset:2px}
+.cnt{opacity:.65;font-weight:700;font-size:11px}
+.empty{text-align:center;padding:30px 16px;color:var(--ink-mute);background:var(--card);border:1px dashed var(--line);border-radius:var(--radius);font-size:13px;margin-top:12px}
+.empty[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <input class="sr-only" type="radio" name="view" id="view-cards" checked>
+  <input class="sr-only" type="radio" name="view" id="view-timeline">
+  <input class="sr-only" type="radio" name="view" id="view-kid">
+  <input class="sr-only" type="radio" name="cat" id="tab-all" checked>
+  <input class="sr-only" type="radio" name="cat" id="tab-week">
+  <input class="sr-only" type="radio" name="cat" id="tab-alert">
+  <input class="sr-only" type="radio" name="cat" id="tab-kid">
+  <input class="sr-only" type="radio" name="cat" id="tab-family">
+  <input class="sr-only" type="radio" name="cat" id="tab-life">
+  <input class="sr-only" type="radio" name="st" id="st-all" checked>
+  <input class="sr-only" type="radio" name="st" id="st-scheduled">
+  <input class="sr-only" type="radio" name="st" id="st-watch">
+  <input class="sr-only" type="radio" name="st" id="st-decide">
+  <input class="sr-only" type="radio" name="st" id="st-done">
+
+  <header class="hero">
+    <div class="hero-top">
+      <div class="brand"><span class="logo">🥒</span> 피키피키 챙김 보드</div>
+      <div class="today" id="todayLabel">2026. 12. 1 (화)</div>
+    </div>
+    <h1>지금 제가 챙겨드리고 있는 것들</h1>
+    <p class="hero-sub">알림 · 상시 감시 · 결정 기다리는 일 · 다가오는 일정을 한 장에 모았어요. 카드를 누르면 준비물과 다음 단계까지 펼쳐지고, 오른쪽 네모를 누르면 챙긴 것으로 표시돼요.</p>
+    <div class="kpis"><div class="kpi"><div class="k-top"><span>🔔</span>켜 둔 알림</div><div class="k-num">9<small>건</small></div><div class="k-sub">예약된 알림</div></div><div class="kpi"><div class="k-top"><span>👀</span>상시 감시</div><div class="k-num">1<small>건</small></div><div class="k-sub">30분마다 확인</div></div><div class="kpi"><div class="k-top"><span>🤔</span>결정 기다리는 일</div><div class="k-num">17<small>건</small></div><div class="k-sub">골라 주시면 진행</div></div><div class="kpi"><div class="k-top"><span>📅</span>이번 주 일정</div><div class="k-num">5<small>개</small></div><div class="k-sub">7일 안</div></div></div>
+  </header>
+
+  <noscript>
+    <p class="nojs-note">📄 지금은 자바스크립트가 꺼진 화면(아이폰 파일 앱 미리보기 등)이라 <b>검색</b>과 <b>체크 저장</b>은 꺼져 있어요. <b>보기 전환</b>·<b>분류 탭</b>, 카드 <b>펼치기</b>, <b>챙김 네모</b>는 그대로 눌러서 쓰실 수 있어요.</p>
+  </noscript>
+
+  <section class="today-strip" aria-label="오늘 챙길 것">
+    <h2><span>⏰</span> 오늘 마친 것 <em>12월 1일(화) 밤 기준</em></h2>
+    <ul class="today-list"><li><span class="t-time">19:00</span><span>💳 영재원 결제 카드 챙김 알림 — 전달 완료</span></li><li><span class="t-time">20:00</span><span>🎒 유치원 12월 일정 알림 — 전달 완료</span></li><li><span class="t-time">22:00</span><span>👖 찹붙팬츠 7차 프리오더 알림 — 전달 완료</span></li><li><span class="t-time">11:00</span><span>🎄 에팸세일 오픈 — 구매까지 완료</span></li><li><span class="t-time">내일</span><span>12/2(수) 영재원 결제일 · 유치원 1차 예비학교(도서 가방, 체육복)</span></li></ul>
+  </section>
+
+  <section class="controls" aria-label="보기와 필터">
+    <div class="view-seg" role="group" aria-label="보기 전환">
+      <label for="view-cards">🃏 카드 보기</label>
+      <label for="view-timeline">🗓️ 캘린더 타임라인</label>
+      <label for="view-kid">🎒 유치원 12월</label>
+    </div>
+    <div class="search-row js-only">
+      <div class="search-box">
+        <span class="mag">🔍</span>
+        <input type="search" id="search" placeholder="제목 · 내용 · 태그로 찾기" aria-label="검색">
+        <button class="clear-x" id="clearSearch" aria-label="검색어 지우기">✕</button>
+      </div>
+      <button class="ghost" id="resetBtn">체크 초기화</button>
+    </div>
+    <div class="tabs" role="group" aria-label="분류">
+        <label class="chip" for="tab-all">전체</label>
+        <label class="chip" for="tab-week">오늘·이번 주 <span class="cnt">10</span></label>
+        <label class="chip" for="tab-alert">정기·예약 알림 <span class="cnt">9</span></label>
+        <label class="chip" for="tab-kid">유치원 12월 <span class="cnt">3</span></label>
+        <label class="chip" for="tab-family">여행·나들이·가족 <span class="cnt">8</span></label>
+        <label class="chip" for="tab-life">쇼핑·미용·생활 <span class="cnt">17</span></label>
+    </div>
+    <div class="statuses" role="group" aria-label="상태">
+        <label class="chip" for="st-all">전체</label>
+        <label class="chip" for="st-scheduled">알림 예정</label>
+        <label class="chip" for="st-watch">상시 감시</label>
+        <label class="chip" for="st-decide">결정·선택 대기</label>
+        <label class="chip" for="st-done">완료·연결됨</label>
+    </div>
+    <div class="meta-line">
+      <span id="countLabel">카드 37개</span>
+      <span>카드를 눌러 펼치고, 오른쪽 네모로 챙김 표시</span>
+    </div>
+  </section>
+
+  <main class="cards" id="cards">
+      <article class="card in-week" data-cat="life" data-status="done" data-id="chommy">
+        <input class="chk" type="checkbox" id="chk-chommy" data-check="chommy">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-chommy"><span class="sr-only">찹붙팬츠 7차 프리오더 알림 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">👖</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">찹붙팬츠 7차 프리오더 알림</h3></div>
+                  <p class="when"><span class="dday today" data-d="2026-12-01">오늘</span><span>오늘 22:00 알림 전달</span></p>
+                  <p class="summary-txt">밤 10시에 7차 프리오더 오픈 알림을 보내 드렸어요. 스토리 캡처로 확인한 일정이에요.</p>
+                  <div class="badges"><span class="badge done">완료·연결됨</span><span class="badge tag">#프리오더</span><span class="badge tag">#알림 완료</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>전달한 내용</h4><ul><li>알림 시각 12/1(화) 22:00</li><li>인스타그램 스토리 공지 기준 7차 프리오더 오픈</li><li>프리오더는 수량이 일찍 닫히는 편이라 색·사이즈를 정해 두면 좋아요</li></ul></div><p class="note">링크나 사이즈 정보가 다시 필요하시면 찾아 드릴게요.</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card in-week" data-cat="alert" data-status="done" data-id="azh">
+        <input class="chk" type="checkbox" id="chk-azh" data-check="azh">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-azh"><span class="sr-only">에팸세일 오픈 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">🎄</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">에팸세일 오픈 &amp; 구매 완료</h3></div>
+                  <p class="when"><span class="dday today" data-d="2026-12-01">오늘</span><span>12/1 11:00 오픈 · 구매 완료</span></p>
+                  <p class="summary-txt">오늘 11시에 열린 에팸세일 구매까지 마치셨어요. 세일은 12/28까지 이어져요.</p>
+                  <div class="badges"><span class="badge done">완료·연결됨</span><span class="badge tag">#뷰티</span><span class="badge tag">#세일</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>세일 정보</h4><ul><li>2026년 12월 1일(화) 11:00 ~ 12월 28일(월) 11:00</li><li>매주 수요일 11:00 스페셜 기획 세트가 열려요</li><li>오늘 구매까지 마무리된 것으로 정리했어요</li></ul></div><div class="dsec"><h4>따로 챙길 날</h4><ul><li>12/6(일) 11:00 — 사우나 테라피 헤어팩 에팸세일 구매 시작</li><li>12/8(화) 20:00 — 클린앤트리트먼트 네이버 쇼핑라이브 1시간 초특가</li></ul></div><p class="note">12/6·12/8 건은 알림을 따로 걸지 아직 정하지 않으셨어요.</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card in-week" data-cat="alert" data-status="done" data-id="youngjae">
+        <input class="chk" type="checkbox" id="chk-youngjae" data-check="youngjae">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-youngjae"><span class="sr-only">영재원 결제 카드 챙기기 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">💳</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">영재원 결제 카드 챙기기</h3></div>
+                  <p class="when"><span class="dday today" data-d="2026-12-01">오늘</span><span>오늘 19:00 알림 전달</span></p>
+                  <p class="summary-txt">하루 전에 결제 카드를 챙기시라고 알려 드렸고, 오늘 저녁 알림까지 전달 완료예요. 결제일은 내일(12/2)이에요.</p>
+                  <div class="badges"><span class="badge done">완료·연결됨</span><span class="badge tag">#결제</span><span class="badge tag">#카드</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>정리</h4><ul><li>결제일 12월 2일(수)</li><li>카드 챙김 알림은 12/1 19:00에 전달 완료</li><li>결제는 직접 하시는 일이라, 원하실 때 결제 페이지만 열어 드릴게요</li></ul></div><p class="note">결제가 끝나면 말씀해 주세요. 카드를 완료로 정리해 둘게요.</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card in-week" data-cat="kid" data-status="scheduled" data-id="kindergarten">
+        <input class="chk" type="checkbox" id="chk-kindergarten" data-check="kindergarten">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-kindergarten"><span class="sr-only">유치원 12월 일정 알림 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">🎒</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">유치원 12월 일정 알림</h3></div>
+                  <p class="when"><span class="dday soon" data-d="2026-12-03">D-2</span><span>행사 전날 밤 20:00</span></p>
+                  <p class="summary-txt">행사 전날 밤 8시에 다음 날 행사와 복장·준비물을 미리 알려 드려요. 다음 차례는 12/3(목) 밤이에요.</p>
+                  <div class="badges"><span class="badge scheduled">알림 예정</span><span class="badge tag">#아이</span><span class="badge tag">#준비물</span><span class="badge tag">#복장</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>남은 알림 날짜</h4><ul><li>12/3 · 12/6 · 12/7 · 12/8 · 12/10 · 12/15 · 12/16 · 12/17 · 12/20 — 각 20:00</li><li>어제·오늘(12/1) 알림은 전달 완료 (12/1은 숲 Day 복장, 12/2 예비학교 안내)</li></ul></div><div class="dsec"><h4>내일(12/2 수) 준비물</h4><ul><li>2027학년도 신입생 1차 예비학교(2~3일) 기간이에요</li><li>도서 가방 · 수요일 기본 복장은 체육복</li></ul></div><div class="dsec"><h4>요일별 기본 복장</h4><ul><li>월·금 원복 / 화 파란 숲 복 / 수 체육복 / 목 자유복</li></ul></div><p class="note">12월 전체 행사는 ‘유치원 12월’ 보기에서 날짜별로 볼 수 있어요.</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card in-week" data-cat="alert" data-status="scheduled" data-id="morning">
+        <input class="chk" type="checkbox" id="chk-morning" data-check="morning">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-morning"><span class="sr-only">전화 모닝콜 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">☀️</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">전화 모닝콜 (평일 06:10)</h3></div>
+                  <p class="when"><span class="dday soon" data-d="2026-12-02">내일</span><span>평일 06:10 · 주말은 쉼</span></p>
+                  <p class="summary-txt">이제 평일 아침 6시 10분에 전화로 깨워 드려요. 받자마자 날씨 → 주요 일정 → 챙길 것 순서로 바로 말씀드려요.</p>
+                  <div class="badges"><span class="badge scheduled">알림 예정</span><span class="badge tag">#매일</span><span class="badge tag">#전화</span><span class="badge tag">#날씨</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>받으시면 이 순서로</h4><ul><li>① 오늘 날씨 — 비·눈 소식, 최저·최고 기온, 미세먼지</li><li>② 주요 일정 — 오늘 캘린더 일정</li><li>③ 챙길 것 — 오늘 예정된 알림과 유치원 준비물</li></ul></div><div class="dsec"><h4>시간</h4><ul><li>미리 06:00에 날씨·일정을 조회해 두고 06:10 정각에 전화가 걸려 와요</li><li>전화를 못 받으면 채팅에 같은 요약을 짧게 남겨 두어요</li><li>주말(토·일)에는 전화도 브리핑도 하지 않아요</li></ul></div><p class="note">시간을 바꾸거나 잠시 멈추고 싶으시면 말씀만 해 주세요.</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card in-week" data-cat="alert" data-status="scheduled" data-id="rovl">
+        <input class="chk" type="checkbox" id="chk-rovl" data-check="rovl">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-rovl"><span class="sr-only">로블카드 20만 원 청구할인 확인 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">💳</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">로블카드 20만 원 청구할인 확인</h3></div>
+                  <p class="when"><span class="dday soon" data-d="2026-12-03">D-2</span><span>12/3(목) 14:00</span></p>
+                  <p class="summary-txt">숙소 결제에 쓴 KB국민 로블카드 국내숙박 20만 원 청구할인이 잘 잡혔는지 그날 오후에 알려 드려요.</p>
+                  <div class="badges"><span class="badge scheduled">알림 예정</span><span class="badge tag">#숙소</span><span class="badge tag">#카드</span><span class="badge tag">#청구할인</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>확인하는 방법</h4><ul><li>KB Pay 이용내역 또는 청구 예정 금액에서 확인</li><li>아직 매입 전이면 1~2일 뒤에 다시 보는 게 정확해요</li><li>전화 문의는 직접 하시는 게 좋아요 — 무슨 말을 하면 되는지 정리해 드릴게요</li></ul></div><p class="note">알림만 보내 드리고 결제·문의 대행은 하지 않아요.</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card in-week" data-cat="family" data-status="decide scheduled" data-id="dadbday">
+        <input class="chk" type="checkbox" id="chk-dadbday" data-check="dadbday">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-dadbday"><span class="sr-only">아버님 생신 모임 식당 예약 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">🎂</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">아버님 생신 모임 식당 예약</h3></div>
+                  <p class="when"><span class="dday soon" data-d="2026-12-03">D-2</span><span>12/3(목) 10:00 알림</span></p>
+                  <p class="summary-txt">생신 모임을 12월 17일 이후로 미루셨죠. 12/3에 날짜·인원·지역을 여쭙고 식당 후보와 예약을 도와드릴게요.</p>
+                  <div class="badges"><span class="badge decide">결정·선택 대기</span><span class="badge scheduled">알림 예정</span><span class="badge tag">#가족</span><span class="badge tag">#예약</span><span class="badge tag">#12월 중순 이후</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>정하실 것</h4><ul><li>모임 날짜 (12월 17일 이후)</li><li>인원과 선호 메뉴·지역</li><li>집 근처 기존 후보로 갈지, 다른 동네로 볼지</li></ul></div><div class="dsec"><h4>함께 챙길 것</h4><ul><li>아버님 선물로 고르신 자동벨트(13~18만 원대) 구매 여부가 아직 확인되지 않았어요</li></ul></div><p class="note">예약 실행은 아직 맡겨 주지 않으셨어요. 날짜가 정해지면 식당 후보부터 다시 추려 드릴게요.</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card in-week" data-cat="life" data-status="decide" data-id="hitheat">
+        <input class="chk" type="checkbox" id="chk-hitheat" data-check="hitheat">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-hitheat"><span class="sr-only">아이 히트텍 120 사이즈 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">🧦</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">아이 히트텍 120 사이즈</h3></div>
+                  <p class="when"><span class="dday soon" data-d="2026-12-03">D-2</span><span>12/3(목)까지 세일</span></p>
+                  <p class="summary-txt">유니클로 겨울 감사제 1탄에서 키즈 히트텍이 9,900원이에요. 120 사이즈 재고 확인을 제안드렸는데 아직 답이 없어요.</p>
+                  <div class="badges"><span class="badge decide">결정·선택 대기</span><span class="badge tag">#아이</span><span class="badge tag">#유니클로</span><span class="badge tag">#세일</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>세일 정보</h4><ul><li>겨울 감사제 1탄 — 11/27~12/3</li><li>키즈 히트텍 U넥·레깅스 9,900원</li><li>아이 120 사이즈 기준으로 보고 있어요</li></ul></div><p class="note">원하시면 매장·온라인 재고부터 확인해 볼게요.</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card in-week" data-cat="kid" data-status="decide" data-id="kid-gift">
+        <input class="chk" type="checkbox" id="chk-kid-gift" data-check="kid-gift">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-kid-gift"><span class="sr-only">반 친구 생일파티 선물 준비 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">🎁</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">반 친구 생일파티 선물 준비</h3></div>
+                  <p class="when"><span class="dday soon" data-d="2026-12-04">D-3</span><span>12/4(금)까지</span></p>
+                  <p class="summary-txt">같은 반 친구 생일파티가 12/4(금)이에요. 편지와 3,000원 미만 선물을 포장해 이름을 적어 보내야 해요.</p>
+                  <div class="badges"><span class="badge decide">결정·선택 대기</span><span class="badge tag">#아이</span><span class="badge tag">#준비물</span><span class="badge tag">#선물</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>준비물 조건</h4><ul><li>편지 한 장</li><li>3,000원 미만 생일선물</li><li>포장한 뒤 겉에 이름 적기</li><li>금요일 기본 복장은 원복</li></ul></div><p class="note">선물 아직 안 고르셨으면 3,000원 안쪽에서 몇 가지 추려 드릴게요.</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card in-week" data-cat="life" data-status="decide" data-id="azh-hearpack">
+        <input class="chk" type="checkbox" id="chk-azh-hearpack" data-check="azh-hearpack">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-azh-hearpack"><span class="sr-only">헤어팩·클린앤트리트먼트 알림 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">🧴</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">헤어팩·클린앤트리트먼트 알림</h3></div>
+                  <p class="when"><span class="dday " data-d="2026-12-06">D-5</span><span>12/6(일) 11:00 · 12/8(화) 20:00</span></p>
+                  <p class="summary-txt">사우나 테라피 헤어팩은 12/6 11시부터, 클린앤트리트먼트는 12/8 20시 네이버 라이브 예정이에요. 알림을 따로 걸까요?</p>
+                  <div class="badges"><span class="badge decide">결정·선택 대기</span><span class="badge tag">#뷰티</span><span class="badge tag">#세일</span><span class="badge tag">#알림 여부</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>두 날짜</h4><ul><li>12/6(일) 11:00 — 사우나 테라피 헤어팩 에팸세일 구매 시작</li><li>12/8(화) 20:00 — 클린앤트리트먼트 네이버 쇼핑라이브 초특가 (1시간)</li></ul></div><p class="note">아직 알림을 걸지 않았어요. 걸어 두면 10분 전에 알려 드릴게요.</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="alert" data-status="scheduled" data-id="habibi">
+        <input class="chk" type="checkbox" id="chk-habibi" data-check="habibi">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-habibi"><span class="sr-only">싱크대 크리너 교체 알림 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">🐸</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">싱크대 크리너 교체 알림</h3></div>
+                  <p class="when"><span class="dday later" data-d="2027-04-02">D-122</span><span>2027-04-02(금) 10:00</span></p>
+                  <p class="summary-txt">오늘 로켓배송으로 주문한 싱크대거름망 자동크리너(1개당 약 4개월 사용)를 새것으로 갈아 끼울 때가 되면 알려 드려요.</p>
+                  <div class="badges"><span class="badge scheduled">알림 예정</span><span class="badge tag">#생활</span><span class="badge tag">#교체</span><span class="badge tag">#2027</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>왜 이 날짜인가요</h4><ul><li>12/1(화) 로켓배송으로 주문 완료</li><li>1개당 약 4개월 사용 기준 — 첫 교체 시점 2027년 4월 2일 오전 10시</li></ul></div><div class="dsec"><h4>그날 여쭐 것</h4><ul><li>여분이 남았으면 다음 교체 알림을 4개월 뒤로 다시 맞춰 드릴게요</li><li>다 쓰셨으면 재구매가 필요한지 알려 드릴게요</li></ul></div><p class="note">교체 시기가 미뤄지면 말씀해 주세요. 날짜 다시 맞출게요.</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="alert" data-status="scheduled" data-id="claude">
+        <input class="chk" type="checkbox" id="chk-claude" data-check="claude">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-claude"><span class="sr-only">클로드 구독 알림 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">🔔</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">클로드 구독 알림</h3></div>
+                  <p class="when"><span class="dday " data-d="2026-12-14">D-13</span><span>12/14(월) 09:30</span></p>
+                  <p class="summary-txt">12월 14일에 클로드 구독 진행하시라고 알려 드려요.</p>
+                  <div class="badges"><span class="badge scheduled">알림 예정</span><span class="badge tag">#구독</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>그날 도와드릴 수 있는 것</h4><ul><li>구독 화면까지 같이 열어 드리기</li><li>결제 카드와 금액 확인</li><li>구독 후 설정 점검</li></ul></div><p class="note">알림만으로 결제를 대신하지는 않아요. 원하실 때 말씀해 주세요.</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="alert" data-status="scheduled" data-id="gphoto">
+        <input class="chk" type="checkbox" id="chk-gphoto" data-check="gphoto">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-gphoto"><span class="sr-only">구글 포토 사진 백업 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">📸</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">구글 포토 사진 백업</h3></div>
+                  <p class="when"><span class="dday " data-d="2026-12-14">D-13</span><span>12/14(월) 20:00 · 2주마다</span></p>
+                  <p class="summary-txt">2주마다 사진·동영상 백업할 시간이라고 알려 드려요. 이번은 12/14 밤 8시예요.</p>
+                  <div class="badges"><span class="badge scheduled">알림 예정</span><span class="badge tag">#정기</span><span class="badge tag">#백업</span><span class="badge tag">#아이폰</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>그때 하실 일</h4><ul><li>와이파이 연결된 상태에서 구글 포토 앱 열기</li><li>최근 사진이 잘 올라갔는지 확인</li><li>알림은 2주 간격으로 계속 이어져요</li></ul></div></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="kid" data-status="scheduled" data-id="kid-vacation">
+        <input class="chk" type="checkbox" id="chk-kid-vacation" data-check="kid-vacation">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-kid-vacation"><span class="sr-only">겨울방학과 등원 일정 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">🏫</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">겨울방학과 등원 일정</h3></div>
+                  <p class="when"><span class="dday later" data-d="2026-12-20">D-19</span><span>12/20(일) 20:00 알림</span></p>
+                  <p class="summary-txt">12/21(월)부터 1/8(금)까지 유치원 겨울방학이에요. 방학 중 등원 가능한 날과 완전 방학 주간을 정리해 두었어요.</p>
+                  <div class="badges"><span class="badge scheduled">알림 예정</span><span class="badge tag">#아이</span><span class="badge tag">#겨울방학</span><span class="badge tag">#등원</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>방학 중 일정</h4><ul><li>12/21~24 — 방과후반 자율등원기간</li><li>12/28~31 — 방과후반 전체방학 (등원 불가)</li><li>1/4~8 — 정규반·방과후반 자율등원기간</li><li>1/11(월) 개학식</li></ul></div><p class="note">12/23~31은 가족 여행과 겹쳐요. 여행 전후로 아이 돌봄을 어떻게 할지 정하시면 같이 맞춰 볼게요.</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="family" data-status="decide" data-id="familytrip">
+        <input class="chk" type="checkbox" id="chk-familytrip" data-check="familytrip">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-familytrip"><span class="sr-only">가족 여행 12/23~31 준비 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">🏝️</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">가족 여행 12/23~31 준비</h3></div>
+                  <p class="when"><span class="dday later" data-d="2026-12-23">D-22</span><span>12/23(수)~31(목)</span></p>
+                  <p class="summary-txt">캘린더에는 12/23~31 여행 일정만 있고 항공·숙소 내역은 보이지 않아요. 준비하실 게 있으면 같이 볼게요.</p>
+                  <div class="badges"><span class="badge decide">결정·선택 대기</span><span class="badge tag">#가족</span><span class="badge tag">#여행</span><span class="badge tag">#12월</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>겹치는 일정</h4><ul><li>유치원 겨울방학(12/21~1/8)과 겹쳐요</li><li>여행 중 12/24(목)이 가족 송금일이에요 — 전날 미리 보내도록 알림을 걸어 둘까요?</li></ul></div><div class="dsec"><h4>도와드릴 수 있는 것</h4><ul><li>항공·숙소 예약 내역 정리</li><li>아이와 함께 챙길 짐 목록</li><li>출국 전 체크인과 공항 이동 시간 계산</li></ul></div><p class="note">필요한 것만 말씀해 주세요. 제가 먼저 결제하거나 예약하지는 않아요.</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="alert" data-status="scheduled" data-id="pharm">
+        <input class="chk" type="checkbox" id="chk-pharm" data-check="pharm">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-pharm"><span class="sr-only">2027 약사학술제 일정 확인 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">💊</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">2027 약사학술제 일정 확인</h3></div>
+                  <p class="when"><span class="dday later" data-d="2027-11-01">D-335</span><span>2027-11-01 10:00</span></p>
+                  <p class="summary-txt">내년에 아이와 약사학술제에 가보고 싶다고 하셔서, 2027년 개최 일정과 사전신청 공지가 나오는지 알려 드리려고 걸어 두었어요.</p>
+                  <div class="badges"><span class="badge scheduled">알림 예정</span><span class="badge tag">#내년</span><span class="badge tag">#아이</span><span class="badge tag">#학술제</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>확인할 것</h4><ul><li>2027년 대한민국 약사학술제·팜엑스포 개최 일시와 장소</li><li>사전신청 기간과 방법 (2026년에는 11월 말 개최였어요)</li></ul></div><p class="note">사전신청 대행은 아직 맡겨 주지 않으셨어요. 공지가 나오면 알려 드리고 같이 볼게요.</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="family" data-status="decide" data-id="saga">
+        <input class="chk" type="checkbox" id="chk-saga" data-check="saga">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-saga"><span class="sr-only">사가·다케오온센 온천 여행 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">♨️</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">사가·다케오온센 온천 여행</h3></div>
+                  <p class="when"><span>날짜·숙소 미정</span></p>
+                  <p class="summary-txt">5세 아이와 갈 수 있는 고급 료칸 3곳을 추려 두었어요. 날짜와 숙소만 정하시면 예약 동선을 잡아 드려요.</p>
+                  <div class="badges"><span class="badge decide">결정·선택 대기</span><span class="badge tag">#가족</span><span class="badge tag">#여행</span><span class="badge tag">#일본</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>5세 동반 가능 후보 (11/24 조회)</h4><ul><li>우라리 다케오 가든 테라스 스파 리조트 — 전 객실 다다미+침대, 개별 온천, 1박 2식 성인2+5세 약 10.8만 엔~ (추천)</li><li>사적 료칸 카게츠 타이쇼칸 — 전 12실 복층 전용 노천탕, 약 7~10만 엔대 (2층 계단 이동 주의)</li><li>호텔 슌케이야 — 사가규 가이세키·옥상 전망 노천탕, 약 4~5만 엔대</li></ul></div><div class="dsec"><h4>알아 두실 점</h4><ul><li>가이세키야도 오기야 같은 유명 료칸은 10세 미만 동반이 안 돼요</li><li>인천–사가 직항은 트리니티항공 주 4회(월·수·금·일), 약 1시간 25분</li><li>정할 것: 날짜(몇 박), 숙소, 어른 2+아이인지 확인</li></ul></div></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="family" data-status="decide" data-id="nutcracker">
+        <input class="chk" type="checkbox" id="chk-nutcracker" data-check="nutcracker">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-nutcracker"><span class="sr-only">12월 호두까기인형 공연 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">🎭</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">12월 호두까기인형 공연</h3></div>
+                  <p class="when"><span>작품·날짜 미선택</span></p>
+                  <p class="summary-txt">12월에 보고 싶다고 하셔서 서울 공연 5편을 카드로 보내 드렸어요. 작품과 날짜만 고르시면 돼요.</p>
+                  <div class="badges"><span class="badge decide">결정·선택 대기</span><span class="badge tag">#아이</span><span class="badge tag">#공연</span><span class="badge tag">#12월</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>다음 단계</h4><ul><li>5편 중 작품 고르기</li><li>아이와 갈 날짜·회차 정하기</li><li>날짜가 정해지면 잔여석과 좋은 자리부터 확인해 드릴게요</li></ul></div></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="family" data-status="decide" data-id="hwadam">
+        <input class="chk" type="checkbox" id="chk-hwadam" data-check="hwadam">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-hwadam"><span class="sr-only">화담숲·고궁 야간관람·휴양림 예약 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">🏞️</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">화담숲·고궁 야간관람·휴양림 예약</h3></div>
+                  <p class="when"><span>오픈 시점 조사 전</span></p>
+                  <p class="summary-txt">예약이 열리면 잡아 달라고 접수해 두셨어요. 아직 오픈 일정을 조사하지 않아 감시로 넘기기 전 단계예요.</p>
+                  <div class="badges"><span class="badge decide">결정·선택 대기</span><span class="badge tag">#예약</span><span class="badge tag">#나들이</span><span class="badge tag">#묵힌 문의</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>세 곳 모두</h4><ul><li>화담숲 — 봄·가을 예약 오픈이 빨리 닫혀요</li><li>고궁 야간관람 — 보통 계절별로 오픈</li><li>휴양림 — 숲나들e에서 추첨·선착순</li></ul></div><div class="dsec"><h4>다음 단계</h4><ul><li>세 곳의 예약 오픈 시점을 먼저 확인</li><li>열리는 날짜에 맞춰 감시로 바꿔 두기</li></ul></div><p class="note">원하시면 오픈 일정부터 찾아볼게요.</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="family" data-status="decide" data-id="map">
+        <input class="chk" type="checkbox" id="chk-map" data-check="map">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-map"><span class="sr-only">가 볼 곳 지도 정리 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">📍</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">가 볼 곳 지도 정리</h3></div>
+                  <p class="when"><span>11/03 접수</span></p>
+                  <p class="summary-txt">지도로 정리해 달라고 하셔서 저장 리스트(20곳)를 받아 두었어요.</p>
+                  <div class="badges"><span class="badge decide">결정·선택 대기</span><span class="badge tag">#지도</span><span class="badge tag">#나들이</span><span class="badge tag">#묵힌 문의</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>지금 있는 재료</h4><ul><li>아이 놀러갈 곳 리스트 20곳 — 레스트리 리솜·소노벨 천안·켄싱턴리조트 설악비치·국립어린이과학관·공예박물관 어린이박물관 등</li></ul></div><div class="dsec"><h4>더 담을 수 있는 것</h4><ul><li>링크나 캡처를 주시면 같은 리스트에 계속 담아 드려요</li><li>지역별로 묶어서 주말 나들이 코스로 정리해 드릴 수도 있어요</li></ul></div></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="family" data-status="decide" data-id="flight">
+        <input class="chk" type="checkbox" id="chk-flight" data-check="flight">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-flight"><span class="sr-only">항공권 — 싼 표 잡기 &amp; 체크인 알림 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">✈️</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">항공권 — 싼 표 잡기 &amp; 체크인 알림</h3></div>
+                  <p class="when"><span>조건 미정</span></p>
+                  <p class="summary-txt">제일 싼 항공권을 잡아 달라, 이미 예매한 표는 체크인 열리면 앞자리 잡아 달라는 요청이에요.</p>
+                  <div class="badges"><span class="badge decide">결정·선택 대기</span><span class="badge tag">#여행</span><span class="badge tag">#항공권</span><span class="badge tag">#묵힌 문의</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>두 갈래</h4><ul><li>새로 살 표 — 목적지와 일정이 정해져야 찾을 수 있어요</li><li>이미 예매한 표 — 편명과 예매 내역을 주시면 체크인 오픈 때 앞자리부터 잡아 드려요</li></ul></div><p class="note">예매 내역만 보내 주시면 체크인 알림은 바로 걸어 둘 수 있어요.</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="life" data-status="watch" data-id="boots">
+        <input class="chk" type="checkbox" id="chk-boots" data-check="boots">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-boots"><span class="sr-only">프로스트제이 앵클부츠 신상 감시 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">👢</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">프로스트제이 앵클부츠 신상 감시</h3></div>
+                  <p class="when"><span>30분마다 확인 중</span></p>
+                  <p class="summary-txt">프로스트제이 공식몰에 앵클부츠 신상이 열리면 30분 안에 알아채고 가격·사이즈·배송 일정까지 확인해 알려 드려요.</p>
+                  <div class="badges"><span class="badge watch">상시 감시</span><span class="badge tag">#상시 감시</span><span class="badge tag">#쇼핑</span><span class="badge tag">#부츠</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>감시 설정</h4><ul><li>확인 주기 30분</li><li>감시 대상 — 앵클·부츠 신상 (부츠컷·팬츠는 제외)</li><li>새 상품이 잡히면 사진·가격·링크를 함께 보내 드려요</li></ul></div><p class="note">11/14 이후 아직 새 부츠 소식이 없어 조용히 돌고 있어요.</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="life" data-status="decide" data-id="ipadcase">
+        <input class="chk" type="checkbox" id="chk-ipadcase" data-check="ipadcase">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-ipadcase"><span class="sr-only">아이패드 미니 7세대 분리형 케이스 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">📱</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">아이패드 미니 7세대 분리형 케이스</h3></div>
+                  <p class="when"><span>11/29에 3종 보냄</span></p>
+                  <p class="summary-txt">뒷면 투명 실리콘 + 덮개 분리 조건으로 다시 찾은 3종이에요. 하나만 골라 주시면 주문까지 도와드릴게요.</p>
+                  <div class="badges"><span class="badge decide">결정·선택 대기</span><span class="badge tag">#아이패드</span><span class="badge tag">#케이스</span><span class="badge tag">#선택 대기</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>후보 3종</h4><table class="mini"><thead><tr><th>제품</th><th>가격</th><th>메모</th></tr></thead><tbody><tr><td><b>태블리스 MW-68</b></td><td>19,900원 + 배송 2,500원</td><td>가장 저렴</td></tr><tr><td><b>메이드모먼 패턴 케이스</b></td><td>29,200원 + 배송 2,500원</td><td>패턴 디자인</td></tr><tr><td><b>슈피겐 에어스킨 프로 원탭</b></td><td>54,000원</td><td>무료배송</td></tr></tbody></table></div><div class="dsec"><h4>참고</h4><ul><li>11/28에 보낸 4종은 조건에 안 맞아 다시 찾은 목록이에요</li><li>7세대(8.3인치) 대응 여부는 각 상품 페이지에서 한 번 더 확인할게요</li></ul></div><p class="note">링크 그대로 주문까지 도와드릴 수 있어요.</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="life" data-status="decide" data-id="chopsticks">
+        <input class="chk" type="checkbox" id="chk-chopsticks" data-check="chopsticks">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-chopsticks"><span class="sr-only">에디슨 2단계 스텐 교정젓가락 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">🥢</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">에디슨 2단계 스텐 교정젓가락</h3></div>
+                  <p class="when"><span>11/29에 가격 비교</span></p>
+                  <p class="summary-txt">유치원 안내문에 있던 교정젓가락이에요. 사고 싶다고 하셔서 가격을 비교해 두었어요.</p>
+                  <div class="badges"><span class="badge decide">결정·선택 대기</span><span class="badge tag">#아이</span><span class="badge tag">#급식</span><span class="badge tag">#구매 대기</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>가격 비교</h4><table class="mini"><thead><tr><th>판매처</th><th>가격</th></tr></thead><tbody><tr><td><b>에디슨 공식몰 타임세일</b></td><td>7,110원 + 배송 3,000원 = 10,110원</td></tr><tr><td><b>쿠팡 단품</b></td><td>10,300원 (무료배송)</td></tr><tr><td><b>쿠팡 2개 세트</b></td><td>13,720원 (로켓배송)</td></tr></tbody></table></div><div class="dsec"><h4>제품</h4><ul><li>에디슨 2단계 스텐 젓가락 민트 (오른손용, 5세 이상) — 케이스는 별도예요</li></ul></div><p class="note">말씀만 주시면 대신 주문해 드려요.</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="life" data-status="decide" data-id="belt">
+        <input class="chk" type="checkbox" id="chk-belt" data-check="belt">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-belt"><span class="sr-only">아버님 생신 선물 — 자동벨트 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">🎁</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">아버님 생신 선물 — 자동벨트</h3></div>
+                  <p class="when"><span>11/07에 후보 정함</span></p>
+                  <p class="summary-txt">70대 아버님 선물로 13~18만 원대 자동벨트를 골라 두셨어요. 아직 구매 여부가 확인되지 않았어요.</p>
+                  <div class="badges"><span class="badge decide">결정·선택 대기</span><span class="badge tag">#가족</span><span class="badge tag">#선물</span><span class="badge tag">#구매 미확인</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>지금 상황</h4><ul><li>생신은 11/29(음력 10/21)에 지났고, 모임은 12월 17일 이후로 미뤄졌어요</li><li>모임 날짜가 정해지면 매장 재고나 온라인 가격을 다시 확인해 드릴게요</li></ul></div></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="life" data-status="decide" data-id="hair">
+        <input class="chk" type="checkbox" id="chk-hair" data-check="hair">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-hair"><span class="sr-only">버킨뱅 + 중단발 소프트 레이어드컷 예약 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">💇</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">버킨뱅 + 중단발 소프트 레이어드컷 예약</h3></div>
+                  <p class="when"><span>후보 정리됨 · 예약 대기</span></p>
+                  <p class="summary-txt">광화문·공덕 후보와 아현 쪽 1인샵까지 비교해 두었어요. 어디로 갈지만 정하시면 돼요.</p>
+                  <div class="badges"><span class="badge decide">결정·선택 대기</span><span class="badge tag">#미용실</span><span class="badge tag">#헤어</span><span class="badge tag">#예약 대기</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>후보</h4><table class="mini"><thead><tr><th>매장</th><th>가격·메모</th></tr></thead><tbody><tr><td><b>A 헤어 광화문점</b></td><td>커트 32,000원~, 여성 펌 155,000원~ · 중단발 레이어드 후기 많은 곳</td></tr><tr><td><b>B 헤어 공덕점</b></td><td>여성커트 24,000원, 레이어드 펌 160,000원~ · 무료주차</td></tr><tr><td><b>C 헤어 마포공덕역점</b></td><td>대형 체인 부원장 출신 1인샵</td></tr><tr><td><b>D 헤어 공덕점</b></td><td>공덕역 10번 출구 도보 3분</td></tr><tr><td><b>E 헤어 아현점</b></td><td>건물 지하주차 무료 · 레이어드컷 후기 많은 디자이너</td></tr></tbody></table></div><div class="dsec"><h4>원하시는 스타일</h4><ul><li>버킨뱅 — 눈썹을 덮는 길이, 컬 없이 자연스럽게 갈라지는 시크한 느낌 (시스루뱅보다 덜 단정해요)</li><li>중단발 소프트 레이어드컷</li></ul></div><p class="note">어디로 할지 정해 주시면 예약 가능한 시간을 확인해 드릴게요.</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="life" data-status="decide" data-id="lego">
+        <input class="chk" type="checkbox" id="chk-lego" data-check="lego">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-lego"><span class="sr-only">아이 레고 수납장 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">🧱</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">아이 레고 수납장</h3></div>
+                  <p class="when"><span>후보 2종 비교 완료</span></p>
+                  <p class="summary-txt">국내 가구 브랜드 높은 수납장과 이케아 BILLY/OXBERG 유리도어까지 비교했어요. 가족과 상의하고 고르실 차례예요.</p>
+                  <div class="badges"><span class="badge decide">결정·선택 대기</span><span class="badge tag">#가구</span><span class="badge tag">#아이</span><span class="badge tag">#묵힌 문의</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>후보</h4><ul><li>국내 가구 브랜드 세렌티형 높은 수납장 — 폭 400mm 239,900원 / 600mm 269,900원, 높이 1,530mm</li><li>이케아 BILLY + OXBERG 유리도어 — 40×202cm, 114,900원 (1순위 추천)</li><li>이케아 BAGGEBO·TROFAST·BESTÅ도 함께 봤어요</li></ul></div><p class="note">11/14 이후 진전이 없어요. 지금 다시 볼까요?</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="life" data-status="decide" data-id="sofa">
+        <input class="chk" type="checkbox" id="chk-sofa" data-check="sofa">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-sofa"><span class="sr-only">3인 소파 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">🛋️</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">3인 소파</h3></div>
+                  <p class="when"><span>11/14 이후 멈춤</span></p>
+                  <p class="summary-txt">행사 기간 가격만 확인해 둔 상태예요. 그 세일은 끝나서 지금 시세를 다시 봐야 해요.</p>
+                  <div class="badges"><span class="badge decide">결정·선택 대기</span><span class="badge tag">#가구</span><span class="badge tag">#소파</span><span class="badge tag">#묵힌 문의</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>당시 확인한 가격 (11/14)</h4><ul><li>온라인 편집숍 행사 — 가죽 2,548,900원·패브릭 2,236,500원 (~11/19 종료)</li><li>가구 브랜드 블프 — 결합할인 시 2,594,200원 (~11/30 종료)</li><li>등급 추가금 — 기본 +0 / 상급 +569,800 / 최상급 +1,116,500원</li></ul></div><p class="note">다시 볼까요? 지금은 세일이 끝나 가격이 올라 있을 수 있어요.</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="life" data-status="decide" data-id="cleanup">
+        <input class="chk" type="checkbox" id="chk-cleanup" data-check="cleanup">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-cleanup"><span class="sr-only">안 쓰는 구독·부가서비스·미환급금 정리 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">🧾</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">안 쓰는 구독·부가서비스·미환급금 정리</h3></div>
+                  <p class="when"><span>진행 방식 승인 대기</span></p>
+                  <p class="summary-txt">공공 포털로는 쇼핑몰·앱 가입이 다 보이지 않아서, 메일함을 훑어 가입·휴면 메일을 찾는 방식으로 제안드렸어요.</p>
+                  <div class="badges"><span class="badge decide">결정·선택 대기</span><span class="badge tag">#생활 행정</span><span class="badge tag">#구독</span><span class="badge tag">#묵힌 문의</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>지금까지</h4><ul><li>개인정보 포털에서 한 번에 조회·탈퇴를 해 봤지만 공공·금융 위주만 보여 한계가 있었어요</li><li>구글·네이버 로그인은 마쳐 두었어요</li></ul></div><div class="dsec"><h4>남은 것</h4><ul><li>메일함 스캔으로 가입·휴면 계정 찾기 (시작 여부만 정하시면 돼요)</li><li>정부24 미환급금 한 번에 찾기</li><li>모르고 내는 유료 부가서비스 정리</li></ul></div></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="family" data-status="done" data-id="resom">
+        <input class="chk" type="checkbox" id="chk-resom" data-check="resom">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-resom"><span class="sr-only">포레스트 리솜 가족 여행 예약 완료 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">🌲</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">포레스트 리솜 가족 여행 예약 완료</h3></div>
+                  <p class="when"><span>2027-02-21(일)~22(월) 1박</span></p>
+                  <p class="summary-txt">빌라 S30 · 2인 스파 패키지로 예약하고 구글 캘린더에도 넣어 두었어요.</p>
+                  <div class="badges"><span class="badge done">완료·연결됨</span><span class="badge tag">#가족</span><span class="badge tag">#예약 완료</span><span class="badge tag">#S30</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>현장에서 챙길 것</h4><ul><li>5세 아이는 소인 스파 입장권을 현장에서 따로 끊어야 해요 (36개월 이상 소인 요금)</li><li>29~32동 마운틴 뷰 외에는 현장 선착순 배정이라 조금 일찍 체크인하면 좋아요</li></ul></div><div class="dsec"><h4>같이 하면 좋은 체험</h4><ul><li>2/21(일) 20:00~21:00 별자리 관측 — 무료, 예약 없이 참여</li><li>2/22(월) 13:00·14:00 빙글뱅글 카트탐험 — 성인 1만 원, 미취학 무료</li><li>숲 산책 '디디숲' 10:00·16:00 — 5세 이상 1만 원, 사전예약</li></ul></div><div class="dsec"><h4>정리된 것</h4><ul><li>1월 9~10일 다른 리조트는 가지 않기로 정리했어요</li></ul></div><p class="note">로블카드 20만 원 청구할인 확인은 12/3 14:00 알림으로 걸어 두었어요.</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="alert" data-status="done" data-id="gcal">
+        <input class="chk" type="checkbox" id="chk-gcal" data-check="gcal">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-gcal"><span class="sr-only">구글 캘린더 연결 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">📅</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">구글 캘린더 연결</h3></div>
+                  <p class="when"><span>연결 완료</span></p>
+                  <p class="summary-txt">일정과 할 일을 함께 볼 수 있게 연결해 두었어요. 모닝콜과 브리핑에 캘린더 일정이 같이 들어가요.</p>
+                  <div class="badges"><span class="badge done">완료·연결됨</span><span class="badge tag">#연결</span><span class="badge tag">#일정</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>지금 보이는 캘린더</h4><ul><li>기본 캘린더 — 개인 일정</li><li>아이 일정 — 유치원·병원·학원</li><li>생일 기념일 행사 — 가족 생신</li><li>업무 — 회사 일정</li><li>공유받은 캘린더 하나가 읽기 전용으로 함께 보여요</li></ul></div></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="life" data-status="done" data-id="oliveyoung">
+        <input class="chk" type="checkbox" id="chk-oliveyoung" data-check="oliveyoung">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-oliveyoung"><span class="sr-only">드러그스토어 로그인 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">🛒</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">드러그스토어 로그인</h3></div>
+                  <p class="when"><span>11/30 완료</span></p>
+                  <p class="summary-txt">에팸세일 전에 미리 로그인해 두었어요. 오픈하자마자 장바구니에 담을 수 있어요.</p>
+                  <div class="badges"><span class="badge done">완료·연결됨</span><span class="badge tag">#연결</span><span class="badge tag">#쇼핑</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>참고</h4><ul><li>로그인 상태가 풀리면 다시 알려 드릴게요</li><li>올영세일은 11/29~12/5, 에팸세일은 12/1 11:00 시작이에요</li></ul></div></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="life" data-status="done" data-id="vault">
+        <input class="chk" type="checkbox" id="chk-vault" data-check="vault">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-vault"><span class="sr-only">사이트 로그인 정리 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">🔐</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">사이트 로그인 정리</h3></div>
+                  <p class="when"><span>저장 완료</span></p>
+                  <p class="summary-txt">로그인이 필요한 사이트는 저장해 둔 계정으로 제가 대신 채워 넣을 수 있어요. 그때도 비밀번호는 화면에 보이지 않아요.</p>
+                  <div class="badges"><span class="badge done">완료·연결됨</span><span class="badge tag">#연결</span><span class="badge tag">#로그인</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>지금 저장된 것</h4><ul><li>구글 계정, 네이버 계정</li><li>새 사이트 로그인이 필요하면 계정을 하나 더 저장해 두면 돼요</li></ul></div><p class="note">계정을 새로 추가하거나 바꾸고 싶으시면 말씀해 주세요.</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="life" data-status="done" data-id="lulu">
+        <input class="chk" type="checkbox" id="chk-lulu" data-check="lulu">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-lulu"><span class="sr-only">크롭 퀼티드 푸퍼 XS 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">🧥</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">크롭 퀼티드 푸퍼 XS</h3></div>
+                  <p class="when"><span>11/27 구매 완료</span></p>
+                  <p class="summary-txt">XS 재입고를 기다리다 공식몰에서 직접 구매하셨어요. 재입고 감시는 끝냈어요.</p>
+                  <div class="badges"><span class="badge done">완료·연결됨</span><span class="badge tag">#쇼핑</span><span class="badge tag">#완료</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><div class="dsec"><h4>정리</h4><ul><li>11/27 공식몰에서 브라운 계열 XS 구매</li><li>겨울 패딩은 필드 파카(카키브라운)와 이 푸퍼로 마무리됐어요</li></ul></div></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="life" data-status="done" data-id="starbucks">
+        <input class="chk" type="checkbox" id="chk-starbucks" data-check="starbucks">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-starbucks"><span class="sr-only">커피 1+1 쿠폰 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">☕</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">커피 1+1 쿠폰</h3></div>
+                  <p class="when"><span>11/13 사용 완료</span></p>
+                  <p class="summary-txt">만료 전에 쓰시라고 알려 드렸고, 그날 사용하셨어요.</p>
+                  <div class="badges"><span class="badge done">완료·연결됨</span><span class="badge tag">#쿠폰</span><span class="badge tag">#완료</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><p class="note">자세히 적어 둘 내용은 없어요.</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="life" data-status="done" data-id="cmong">
+        <input class="chk" type="checkbox" id="chk-cmong" data-check="cmong">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-cmong"><span class="sr-only">재능마켓 사주 재연락 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">🔮</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">재능마켓 사주 재연락</h3></div>
+                  <p class="when"><span>11/25 알림 전달</span></p>
+                  <p class="summary-txt">답변이 오면 다시 연락해 보시라고 11/25에 알려 드렸어요.</p>
+                  <div class="badges"><span class="badge done">완료·연결됨</span><span class="badge tag">#사주</span><span class="badge tag">#완료</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><p class="note">자세히 적어 둘 내용은 없어요.</p></div>
+          </details>
+        </div>
+      </article>
+      <article class="card" data-cat="life" data-status="done" data-id="rovl-perf">
+        <input class="chk" type="checkbox" id="chk-rovl-perf" data-check="rovl-perf">
+        <div class="card-inner">
+          <label class="chk-box" for="chk-rovl-perf"><span class="sr-only">로블카드 공연 신청 챙김 표시</span></label>
+          <details>
+            <summary>
+              <div class="card-head">
+                <div class="emoji">🎭</div>
+                <div class="card-main">
+                  <div class="card-title-row"><h3 class="card-title">로블카드 공연 신청</h3></div>
+                  <p class="when"><span>11/26 알림 전달</span></p>
+                  <p class="summary-txt">신청 기간에 놓치지 않게 두 번 알려 드렸어요.</p>
+                  <div class="badges"><span class="badge done">완료·연결됨</span><span class="badge tag">#공연</span><span class="badge tag">#완료</span></div>
+                  <div class="chev"><span class="lbl-closed">자세히 보기</span><span class="lbl-open">접기</span><i>▾</i></div>
+                </div>
+              </div>
+            </summary>
+            <div class="detail"><p class="note">자세히 적어 둘 내용은 없어요.</p></div>
+          </details>
+        </div>
+      </article>
+  </main>
+  <p class="empty" id="emptyNote" hidden>🔍 찾는 내용이 없어요. 검색어를 바꿔 보세요.</p>
+  <p class="progress-line">이 화면에서 챙김 표시한 것 <b class="done-count" id="doneCount"></b> · 카드 37장 중</p>
+
+  <section class="timeline-wrap" aria-label="타임라인">
+    <div class="view-block tl-upcoming">
+      <div class="tl-head">
+        <h2>🗓️ 다가오는 일정</h2>
+        <span class="tl-count">캘린더 27건</span>
+      </div>
+      <div class="timeline"><div class="month-label">2026년 12월</div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-work1" data-check="ev-work1">
+            <label class="chk-box" for="tl-ev-work1"><span class="sr-only">업무 저녁 ① 챙김 표시</span></label>
+            <div class="tl-date"><b>12.03 (목)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">업무 저녁 ①<span class="dday soon" data-d="2026-12-03">D-2</span><span class="tl-tag">업무</span></div>
+              <div class="tl-sub">18:00 · 업무 일정</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-mother" data-check="ev-mother">
+            <label class="chk-box" for="tl-ev-mother"><span class="sr-only">어머님 생신 챙김 표시</span></label>
+            <div class="tl-date"><b>12.04 (금)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">어머님 생신<span class="dday soon" data-d="2026-12-04">D-3</span><span class="tl-tag">가족</span></div>
+              <div class="tl-sub">생신 당일 · 가족 모임은 5일(토)</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-mother-meet" data-check="ev-mother-meet">
+            <label class="chk-box" for="tl-ev-mother-meet"><span class="sr-only">어머님 생신 모임 챙김 표시</span></label>
+            <div class="tl-date"><b>12.05 (토)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">어머님 생신 모임<span class="dday " data-d="2026-12-05">D-4</span><span class="tl-tag">가족</span></div>
+              <div class="tl-sub">5일에 만나기로 하셨어요</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-water" data-check="ev-water">
+            <label class="chk-box" for="tl-ev-water"><span class="sr-only">정수기 점검 챙김 표시</span></label>
+            <div class="tl-date"><b>12.05 (토)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">정수기 점검<span class="dday " data-d="2026-12-05">D-4</span><span class="tl-tag">집</span></div>
+              <div class="tl-sub">08:50 · 오전 8시 50분</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-cheongyak" data-check="ev-cheongyak">
+            <label class="chk-box" for="tl-ev-cheongyak"><span class="sr-only">청약 챙김 표시</span></label>
+            <div class="tl-date"><b>12.08 (화)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">청약<span class="dday " data-d="2026-12-08">D-7</span><span class="tl-tag">생활</span></div>
+              <div class="tl-sub">하루 종일 표시된 일정</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-work2" data-check="ev-work2">
+            <label class="chk-box" for="tl-ev-work2"><span class="sr-only">업무 저녁 ② 챙김 표시</span></label>
+            <div class="tl-date"><b>12.09 (수)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">업무 저녁 ②<span class="dday " data-d="2026-12-09">D-8</span><span class="tl-tag">업무</span></div>
+              <div class="tl-sub">18:00 · 업무 일정</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-imo1" data-check="ev-imo1">
+            <label class="chk-box" for="tl-ev-imo1"><span class="sr-only">가족 송금일 챙김 표시</span></label>
+            <div class="tl-date"><b>12.10 (목)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">가족 송금일<span class="dday " data-d="2026-12-10">D-9</span><span class="tl-tag">가족</span></div>
+              <div class="tl-sub">2주마다 있는 송금일</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-clinic" data-check="ev-clinic">
+            <label class="chk-box" for="tl-ev-clinic"><span class="sr-only">병원 예약 챙김 표시</span></label>
+            <div class="tl-date"><b>12.14 (월)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">병원 예약<span class="dday " data-d="2026-12-14">D-13</span><span class="tl-tag">병원</span></div>
+              <div class="tl-sub">18:00 · 저녁 6시</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-pickup" data-check="ev-pickup">
+            <label class="chk-box" for="tl-ev-pickup"><span class="sr-only">아이 픽업 챙김 표시</span></label>
+            <div class="tl-date"><b>12.15 (화)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">아이 픽업<span class="dday " data-d="2026-12-15">D-14</span><span class="tl-tag">아이</span></div>
+              <div class="tl-sub">16:00 · 오후 4시</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-work3" data-check="ev-work3">
+            <label class="chk-box" for="tl-ev-work3"><span class="sr-only">업무 저녁 ③ 챙김 표시</span></label>
+            <div class="tl-date"><b>12.15 (화)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">업무 저녁 ③<span class="dday " data-d="2026-12-15">D-14</span><span class="tl-tag">업무</span></div>
+              <div class="tl-sub">18:00 · 픽업과 이어지는 날이라 동선 확인이 필요해요</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-winter" data-check="ev-winter">
+            <label class="chk-box" for="tl-ev-winter"><span class="sr-only">유치원 겨울방학 챙김 표시</span></label>
+            <div class="tl-date"><b>12.21 (월)</b><span>~1.08</span></div>
+            <div class="tl-main">
+              <div class="tl-title">유치원 겨울방학<span class="dday later" data-d="2026-12-21">D-20</span><span class="tl-tag">아이</span></div>
+              <div class="tl-sub">12/21~1/8 · 등원 일정은 유치원 탭 참고</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-trip" data-check="ev-trip">
+            <label class="chk-box" for="tl-ev-trip"><span class="sr-only">가족 여행 챙김 표시</span></label>
+            <div class="tl-date"><b>12.23 (수)</b><span>~12.31</span></div>
+            <div class="tl-main">
+              <div class="tl-title">가족 여행<span class="dday later" data-d="2026-12-23">D-22</span><span class="tl-tag">가족</span></div>
+              <div class="tl-sub">12/23~31 · 항공·숙소 내역은 아직 확인 안 됨</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-imo2" data-check="ev-imo2">
+            <label class="chk-box" for="tl-ev-imo2"><span class="sr-only">가족 송금일 챙김 표시</span></label>
+            <div class="tl-date"><b>12.24 (목)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">가족 송금일<span class="dday later" data-d="2026-12-24">D-23</span><span class="tl-tag">가족</span></div>
+              <div class="tl-sub">여행 중이에요 — 전날 미리 보내는 게 좋아요</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-off" data-check="ev-off">
+            <label class="chk-box" for="tl-ev-off"><span class="sr-only">유치원 등원 안 함 챙김 표시</span></label>
+            <div class="tl-date"><b>12.28 (월)</b><span>~12.31</span></div>
+            <div class="tl-main">
+              <div class="tl-title">유치원 등원 안 함<span class="dday later" data-d="2026-12-28">D-27</span><span class="tl-tag">아이</span></div>
+              <div class="tl-sub">방과후반 전체방학</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-leave" data-check="ev-leave">
+            <label class="chk-box" for="tl-ev-leave"><span class="sr-only">단체연차 챙김 표시</span></label>
+            <div class="tl-date"><b>12.30 (수)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">단체연차<span class="dday later" data-d="2026-12-30">D-29</span><span class="tl-tag">업무</span></div>
+              <div class="tl-sub">연말 연차</div>
+            </div>
+          </div><div class="month-label">2027년 1월</div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-imo3" data-check="ev-imo3">
+            <label class="chk-box" for="tl-ev-imo3"><span class="sr-only">가족 송금일 챙김 표시</span></label>
+            <div class="tl-date"><b>1.07 (목)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">가족 송금일<span class="dday later" data-d="2027-01-07">D-37</span><span class="tl-tag">가족</span></div>
+              <div class="tl-sub">2주마다 있는 송금일</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-cert" data-check="ev-cert">
+            <label class="chk-box" for="tl-ev-cert"><span class="sr-only">금융인증서 갱신 챙김 표시</span></label>
+            <div class="tl-date"><b>1.15 (금)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">금융인증서 갱신<span class="dday later" data-d="2027-01-15">D-45</span><span class="tl-tag">생활</span></div>
+              <div class="tl-sub">만료 전에 갱신해 두세요</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-wed1" data-check="ev-wed1">
+            <label class="chk-box" for="tl-ev-wed1"><span class="sr-only">지인 결혼식 ① 챙김 표시</span></label>
+            <div class="tl-date"><b>1.16 (토)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">지인 결혼식 ①<span class="dday later" data-d="2027-01-16">D-46</span><span class="tl-tag">약속</span></div>
+              <div class="tl-sub">16:00 · 예식장 · 오후 4시</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-art" data-check="ev-art">
+            <label class="chk-box" for="tl-ev-art"><span class="sr-only">어린이 미술관 챙김 표시</span></label>
+            <div class="tl-date"><b>1.22 (금)</b><span>~1.23</span></div>
+            <div class="tl-main">
+              <div class="tl-title">어린이 미술관<span class="dday later" data-d="2027-01-22">D-52</span><span class="tl-tag">아이</span></div>
+              <div class="tl-sub">1/22~23</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-wed2" data-check="ev-wed2">
+            <label class="chk-box" for="tl-ev-wed2"><span class="sr-only">지인 결혼식 ② 챙김 표시</span></label>
+            <div class="tl-date"><b>1.24 (일)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">지인 결혼식 ②<span class="dday later" data-d="2027-01-24">D-54</span><span class="tl-tag">약속</span></div>
+              <div class="tl-sub">16:00 · 예식장 · 오후 4시</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-check" data-check="ev-check">
+            <label class="chk-box" for="tl-ev-check"><span class="sr-only">정기 검진 챙김 표시</span></label>
+            <div class="tl-date"><b>1.25 (월)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">정기 검진<span class="dday later" data-d="2027-01-25">D-55</span><span class="tl-tag">병원</span></div>
+              <div class="tl-sub">17:00 · 오후 5시</div>
+            </div>
+          </div><div class="month-label">2027년 2월</div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-jh" data-check="ev-jh">
+            <label class="chk-box" for="tl-ev-jh"><span class="sr-only">지인 생일 챙김 표시</span></label>
+            <div class="tl-date"><b>2.06 (토)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">지인 생일<span class="dday later" data-d="2027-02-06">D-67</span><span class="tl-tag">기념일</span></div>
+              <div class="tl-sub">생일 기념일</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-holiday" data-check="ev-holiday">
+            <label class="chk-box" for="tl-ev-holiday"><span class="sr-only">설날 연휴 챙김 표시</span></label>
+            <div class="tl-date"><b>2.07 (일)</b><span>~2.09</span></div>
+            <div class="tl-main">
+              <div class="tl-title">설날 연휴<span class="dday later" data-d="2027-02-07">D-68</span><span class="tl-tag">휴일</span></div>
+              <div class="tl-sub">2/7~9</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-holiday2" data-check="ev-holiday2">
+            <label class="chk-box" for="tl-ev-holiday2"><span class="sr-only">영재원 겨울방학 챙김 표시</span></label>
+            <div class="tl-date"><b>2.10 (수)</b><span>~2.11</span></div>
+            <div class="tl-main">
+              <div class="tl-title">영재원 겨울방학<span class="dday later" data-d="2027-02-10">D-71</span><span class="tl-tag">아이</span></div>
+              <div class="tl-sub">2/10~11</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-tooth" data-check="ev-tooth">
+            <label class="chk-box" for="tl-ev-tooth"><span class="sr-only">아이 치과 2회차 챙김 표시</span></label>
+            <div class="tl-date"><b>2.13 (토)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">아이 치과 2회차<span class="dday later" data-d="2027-02-13">D-74</span><span class="tl-tag">아이</span></div>
+              <div class="tl-sub">12:00 · 치과 · 낮 12시</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-resom" data-check="ev-resom">
+            <label class="chk-box" for="tl-ev-resom"><span class="sr-only">포레스트 리솜 가족 여행 챙김 표시</span></label>
+            <div class="tl-date"><b>2.21 (일)</b><span>~2.22</span></div>
+            <div class="tl-main">
+              <div class="tl-title">포레스트 리솜 가족 여행<span class="dday later" data-d="2027-02-21">D-82</span><span class="tl-tag">가족</span></div>
+              <div class="tl-sub">S30 · 2인 스파 패키지 · 1박</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-ev-ds" data-check="ev-ds">
+            <label class="chk-box" for="tl-ev-ds"><span class="sr-only">가족 생일 챙김 표시</span></label>
+            <div class="tl-date"><b>2.22 (월)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">가족 생일<span class="dday later" data-d="2027-02-22">D-83</span><span class="tl-tag">기념일</span></div>
+              <div class="tl-sub">생일 기념일</div>
+            </div>
+          </div></div>
+      <p class="tl-note">여기는 캘린더에 들어 있는 일정만 모았어요. 유치원 행사는 ‘유치원 12월’에서, 알림은 ‘카드 보기’의 분류 탭에서 볼 수 있어요.</p>
+    </div>
+    <div class="view-block tl-kid">
+      <div class="tl-head">
+        <h2>🎒 유치원 12월</h2>
+        <span class="tl-count">11건</span>
+      </div>
+      <div class="timeline"><div class="month-label">2026년 12월</div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-kid-1201" data-check="kid-1201">
+            <label class="chk-box" for="tl-kid-1201"><span class="sr-only">숲 Day 챙김 표시</span></label>
+            <div class="tl-date"><b>12.01 (화)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">숲 Day<span class="tl-tag prep">준비물</span></div>
+              <div class="tl-sub">파란 숲 복 + 끈 있는 물통</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-kid-1202" data-check="kid-1202">
+            <label class="chk-box" for="tl-kid-1202"><span class="sr-only">2027학년도 신입생 1차 예비학교 (2~3일) 챙김 표시</span></label>
+            <div class="tl-date"><b>12.02 (수)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">2027학년도 신입생 1차 예비학교 (2~3일)<span class="tl-tag prep">준비물</span></div>
+              <div class="tl-sub">도서 가방 · 수요일 기본 복장은 체육복</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-kid-1204" data-check="kid-1204">
+            <label class="chk-box" for="tl-kid-1204"><span class="sr-only">12월 생일 파티 챙김 표시</span></label>
+            <div class="tl-date"><b>12.04 (금)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">12월 생일 파티 (반 친구)<span class="tl-tag prep">준비물</span></div>
+              <div class="tl-sub">편지 + 3,000원 미만 선물, 포장 후 이름 적기 · 원복</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-kid-1207" data-check="kid-1207">
+            <label class="chk-box" for="tl-kid-1207"><span class="sr-only">안전교육 · 안전점검 및 소방대피훈련 챙김 표시</span></label>
+            <div class="tl-date"><b>12.07 (월)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">안전교육 · 안전점검 및 소방대피훈련<span class="tl-tag">행사</span></div>
+              <div class="tl-sub">월요일 기본 복장은 원복</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-kid-1208" data-check="kid-1208">
+            <label class="chk-box" for="tl-kid-1208"><span class="sr-only">영어캐롤 영상 촬영 챙김 표시</span></label>
+            <div class="tl-date"><b>12.08 (화)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">영어캐롤 영상 촬영<span class="tl-tag prep">복장 주의</span></div>
+              <div class="tl-sub">화요일이지만 숲 복이 아니라 원복이에요</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-kid-1209" data-check="kid-1209">
+            <label class="chk-box" for="tl-kid-1209"><span class="sr-only">산타 임명식 챙김 표시</span></label>
+            <div class="tl-date"><b>12.09 (수)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">산타 임명식<span class="tl-tag prep">복장 주의</span></div>
+              <div class="tl-sub">수요일이지만 체육복 대신 붉은색·초록색 계열 옷</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-kid-1211" data-check="kid-1211">
+            <label class="chk-box" for="tl-kid-1211"><span class="sr-only">숲 Day 챙김 표시</span></label>
+            <div class="tl-date"><b>12.11 (금)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">숲 Day<span class="tl-tag prep">준비물</span></div>
+              <div class="tl-sub">금요일이지만 원복 대신 숲 활동 · 끈 있는 물통</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-kid-1216" data-check="kid-1216">
+            <label class="chk-box" for="tl-kid-1216"><span class="sr-only">원어민과 함께하는 영어 뮤지컬 챙김 표시</span></label>
+            <div class="tl-date"><b>12.16 (수)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">원어민과 함께하는 영어 뮤지컬<span class="tl-tag">행사</span></div>
+              <div class="tl-sub">수요일 기본 복장은 체육복</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-kid-1217" data-check="kid-1217">
+            <label class="chk-box" for="tl-kid-1217"><span class="sr-only">꼬마산타 데이 · 꼬마 농부들의 계절밥상 챙김 표시</span></label>
+            <div class="tl-date"><b>12.17 (목)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">꼬마산타 데이 · 꼬마 농부들의 계절밥상<span class="tl-tag prep">준비물</span></div>
+              <div class="tl-sub">붉은색 또는 초록색 계열 옷</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-kid-1218" data-check="kid-1218">
+            <label class="chk-box" for="tl-kid-1218"><span class="sr-only">산타행사 및 겨울방학식 챙김 표시</span></label>
+            <div class="tl-date"><b>12.18 (금)</b><span></span></div>
+            <div class="tl-main">
+              <div class="tl-title">산타행사 및 겨울방학식<span class="tl-tag">행사</span></div>
+              <div class="tl-sub">금요일 기본 복장은 원복</div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <input class="chk" type="checkbox" id="tl-kid-1221" data-check="kid-1221">
+            <label class="chk-box" for="tl-kid-1221"><span class="sr-only">겨울방학 챙김 표시</span></label>
+            <div class="tl-date"><b>12.21 (월)</b><span>~1.08</span></div>
+            <div class="tl-main">
+              <div class="tl-title">겨울방학<span class="tl-tag">방학</span></div>
+              <div class="tl-sub">12/21~1/8 · 12/28~31은 등원 불가, 1/11 개학식</div>
+            </div>
+          </div></div>
+      <p class="tl-note">요일별 기본 복장 · 월·금 원복 / 화 파란 숲 복 / 수 체육복 / 목 자유복. 행사 전날 밤 8시에 다음 날 준비물을 알려 드려요.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p><b>기준일 안내</b> · 2026년 12월 1일(화) 밤에 정리한 내용이에요. 사파리나 크롬으로 열면 D-day가 오늘 날짜로 다시 계산돼요.</p>
+    <p><b>챙김 표시</b>는 이 기기에만 저장되고 다른 곳으로 보내지 않아요. ‘체크 초기화’는 사파리·크롬에서 열었을 때 쓸 수 있어요.</p>
+    <p><b>개인정보</b> · 이 페이지에는 이름·연락처·주소·계정 같은 개인정보를 넣지 않았어요. 가족과 지인은 ‘아이·가족·지인’으로만 적었습니다.</p>
+    <p>알림 시간이나 내용을 바꾸고 싶으시면 저한테 말씀만 해 주세요 😊</p>
+  </footer>
+</div>
+<script>
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  root.className = (root.className ? root.className + " " : "") + "has-js";
+
+  var KEY = "piki_dashboard_check_2026_12_v3";
+  var OLD_KEY = "piki_dashboard_check_2026_12_v2";
+  var store = {};
+  try {
+    var raw = window.localStorage.getItem(KEY) || window.localStorage.getItem(OLD_KEY);
+    if (raw) { store = JSON.parse(raw) || {}; }
+  } catch (e) { store = {}; }
+
+  function each(nodes, fn) { Array.prototype.forEach.call(nodes, fn); }
+  function save() { try { window.localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+
+  var allBoxes = document.querySelectorAll("input.chk");
+  var cardBoxes = document.querySelectorAll(".card > input.chk");
+
+  function updateProgress() {
+    var n = 0;
+    each(cardBoxes, function (b) { if (b.checked) { n++; } });
+    var el = document.getElementById("doneCount");
+    if (el) { el.textContent = String(n); }
+  }
+
+  each(allBoxes, function (b) {
+    var id = b.getAttribute("data-check");
+    if (!id) { return; }
+    if (store[id]) { b.checked = true; }
+    b.addEventListener("change", function () {
+      if (b.checked) { store[id] = true; } else { delete store[id]; }
+      save();
+      updateProgress();
+    });
+  });
+  updateProgress();
+
+  /* D-day · 오늘 날짜 다시 계산 */
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function todayKST() {
+    try {
+      return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    } catch (e) {
+      var t = new Date();
+      return t.getFullYear() + "-" + pad(t.getMonth() + 1) + "-" + pad(t.getDate());
+    }
+  }
+  function dayNum(s) { var p = s.split("-"); return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000); }
+  var T = todayKST();
+  each(document.querySelectorAll("[data-d]"), function (el) {
+    var diff = dayNum(el.getAttribute("data-d")) - dayNum(T);
+    el.textContent = diff < 0 ? "지남" : diff === 0 ? "오늘" : diff === 1 ? "내일" : "D-" + diff;
+    el.className = "dday " + (diff <= 0 ? "today" : diff <= 3 ? "soon" : diff <= 14 ? "" : "later");
+  });
+  var label = document.getElementById("todayLabel");
+  if (label) {
+    var p = T.split("-");
+    var WD = ["일", "월", "화", "수", "목", "금", "토"];
+    var wd = WD[new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay()];
+    label.textContent = (+p[0]) + ". " + (+p[1]) + ". " + (+p[2]) + " (" + wd + ")";
+  }
+
+  /* 검색 (JS가 있을 때만 노출되는 기능) */
+  var search = document.getElementById("search");
+  var clearBtn = document.getElementById("clearSearch");
+  var countLabel = document.getElementById("countLabel");
+  var emptyNote = document.getElementById("emptyNote");
+  var cardNodes = document.querySelectorAll(".card");
+
+  function applySearch() {
+    var q = (search && search.value ? search.value : "").trim().toLowerCase();
+    var shown = 0;
+    each(cardNodes, function (card) {
+      var ok = !q || (card.textContent || "").toLowerCase().indexOf(q) !== -1;
+      card.style.display = ok ? "" : "none";
+      if (ok) { shown++; }
+    });
+    if (countLabel) {
+      countLabel.textContent = q ? (shown + "개 찾음 · 전체 " + cardNodes.length + "개") : ("카드 " + cardNodes.length + "개");
+    }
+    if (emptyNote) { emptyNote.hidden = !(q && shown === 0); }
+  }
+  if (search) {
+    search.addEventListener("input", function () {
+      if (clearBtn) { clearBtn.classList.toggle("show", !!search.value); }
+      applySearch();
+    });
+  }
+  if (clearBtn) {
+    clearBtn.addEventListener("click", function () {
+      search.value = "";
+      clearBtn.classList.remove("show");
+      applySearch();
+      search.focus();
+    });
+  }
+
+  /* 체크 초기화 */
+  var resetBtn = document.getElementById("resetBtn");
+  if (resetBtn) {
+    resetBtn.addEventListener("click", function () {
+      if (!window.confirm("체크 표시를 모두 지울까요?")) { return; }
+      store = {};
+      each(allBoxes, function (b) { b.checked = false; });
+      save();
+      updateProgress();
+    });
+  }
+})();
+</script>
+</body>
+</html>
